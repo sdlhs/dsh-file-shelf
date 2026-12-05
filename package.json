@@ -1,6 +1,6 @@
 {
   "name": "dsh-file-shelf",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A one-shelf staging area inside DeepSeek Harness: pin any file from disk to a sidebar card, open it with its native app in one click, remove it without touching the file. Web client plugin for DSH.",
   "type": "module",
   "main": "./lib/index.js",

@@ -25,6 +25,7 @@ Expand it and you get the shelf itself:
 ```
 
 - Click a name → the file opens with its default Windows app.
+- **Right-click a row → reveals that file in Explorer** (opens the containing folder and selects it). If the file was moved, it opens the folder it used to live in.
 - `✕` → removes it from the shelf only; the file on disk is untouched.
 - `+ 文件` → the system file picker (multi-select supported), picked files land on the shelf immediately.
 - `刷新` → re-reads the shelf from disk (useful if something was added from another window).
