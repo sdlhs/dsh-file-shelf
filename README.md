@@ -1,49 +1,48 @@
 # dsh-file-shelf
 
-A single **file shelf** (中转站) inside DeepSeek Harness: pin any file from disk, open it with its own app in one click, remove it from the shelf without touching the file on disk.
+A single **file shelf** inside DeepSeek Harness: pin any file from disk, open it with its own app in one click, remove it from the shelf without touching the file on disk.
 
-> Status: works on **DeepSeek Harness 0.2.x** (developed and tested on **0.2.0-rc.2**, Windows desktop build). The shelf talks to DSH's built-in `/open-in-app/*` routes; if a future host renames them, "open" degrades to "copy path". Everything else (add / list / remove / storage) is plain HTTP on the host half and keeps working.
+> Status: works on **DeepSeek Harness 0.2.x** (developed and tested on **0.2.0-rc.2**, Windows desktop build). The shelf calls DSH's built-in `/open-in-app/*` route; if a future host renames that internal endpoint, "open" degrades to "copy path" and everything else (add / list / remove / storage) keeps working.
 
 ## What it looks like
 
 A card in the left sidebar, right above your account row:
 
 ```
-▤  中转站  3   ▾
+▤  Shelf  2   ▾
 ```
 
 Expand it and you get the shelf itself:
 
 ```
-全部条目 3
+All items 2
 ────────────────────────────
-一条龙 flow.py        PY · py     ✕
-脚本清单              MD · py     ✕
-论文初稿.pdf          PDF · 桌面   ✕
+quarterly-report.pdf   PDF · work     ✕
+data-2026-12.csv       CSV · work     ✕
 ────────────────────────────
-[ + 文件 ]   [ 刷新 ]
+[ + file ]   [ refresh ]
 ```
 
-- Click a name → the file opens with its default Windows app.
+- Click a name → the file opens with its default app.
 - **Right-click a row → reveals that file in Explorer** (opens the containing folder and selects it). If the file was moved, it opens the folder it used to live in.
 - `✕` → removes it from the shelf only; the file on disk is untouched.
-- `+ 文件` → the system file picker (multi-select supported), picked files land on the shelf immediately.
-- `刷新` → re-reads the shelf from disk (useful if something was added from another window).
+- `+ file` → the system file picker (multi-select supported), picked files land on the shelf immediately.
+- `refresh` → re-reads the shelf from disk (useful if something was added from another window).
 - Hover a row to see the full path; the grey text on the right is `TYPE · parent folder`.
 
 ## Extras
 
-- **＋ buttons in the right sidebar** — every row of the *Files* tree and the *document preview* toolbar gets a grey `＋` that pins that path to the shelf (turns into a green `✓` for a moment). Handy when you are already browsing files inside DSH.
-- **An agent tool** — the host half registers `shelf_add`, so you can just tell the agent "把 E:\AFM data\py\flow.py 放进中转站" and it lands on the shelf. (`{ path, note }`)
+- **＋ buttons in the right sidebar** — every row of the *Files* tree and the *document preview* toolbar gets a grey `＋` that pins that path to the shelf (it turns into a green `✓` for a moment). Handy when you are already browsing files inside DSH.
+- **An agent tool** — the host half registers `shelf_add`, so you can simply tell the agent "put `D:\work\data.csv` on the shelf" and it lands there. (`{ path, note }`)
 
 ## Design choices
 
 - **One shelf for the whole app.** No per-conversation drawers — archiving a chat, opening a new one, or switching workspaces never hides your files.
-- **The shelf stores absolute paths, not copies.** Files are never duplicated, renamed or deleted; the shelf is a list of pointers. If a file is moved or deleted outside, the entry stays and reports "打不开" (with the path copied to the clipboard).
+- **The shelf stores absolute paths, not copies.** Files are never duplicated, renamed or deleted; the shelf is a list of pointers. If a file is moved or deleted outside, the entry stays and reports the problem (the stored path is put on the clipboard so you can paste it somewhere).
 - **Storage** is a single JSON file: `~/.dsh/shelf.json`
 
   ```json
-  { "items": [ { "path": "E:\\AFM data\\py\\flow.py", "note": "", "added": "2026-12-05 12:10" } ] }
+  { "items": [ { "path": "D:\\work\\data.csv", "note": "", "added": "2026-12-05 12:10" } ] }
   ```
 
   Older per-conversation files are flattened and de-duplicated automatically on read.
